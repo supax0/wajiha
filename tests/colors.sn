@@ -1,0 +1,30 @@
+// Texts can be read on what is behind them, in light and in dark.
+import std.debug.assert;
+import graphics.color;
+import wajiha.style;
+
+def readable(colors: &palette): bool {
+    let grounds: vector color = [colors.color(color_role.background()), colors.color(color_role.surface())];
+    for ground in &grounds {
+        for role in [color_role.text(), color_role.secondary_text(), color_role.accent(), color_role.success(), color_role.warning(), color_role.error()] {
+            if (colors.color(role).contrast(*ground) < 4.5) { return false; };
+        }
+    }
+    return colors.color(color_role.accent_text()).contrast(colors.color(color_role.accent())) >= 4.5;
+}
+
+@@test
+def every_text_can_be_read(): unit {
+    for accent in [default_accent(), color_from_hex(0x2563EB), color_from_hex(0x7C3AED)] {
+        assert(readable(&light_palette(accent)));
+        assert(readable(&dark_palette(accent)));
+    }
+}
+
+@@test
+def a_paint_is_a_role_or_a_color(): unit {
+    let colors: palette = light_palette(default_accent());
+    let own: color = color_from_hex(0x123456);
+    assert(colors.paint(own.into_paint()) == own);
+    assert(colors.paint(color_role.accent().into_paint()) == default_accent());
+}

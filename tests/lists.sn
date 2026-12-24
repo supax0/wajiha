@@ -1,0 +1,72 @@
+// Long lists: only the rows in sight are made, a choice moves with the keys, and a title sorts.
+import std.debug.assert;
+import std.text.number;
+import wajiha;
+import wajiha.testing;
+
+struct people { chosen: int, order: table_order, turns: int }
+
+def people_view(state: &mutable people, page: &ui): unit {
+    let columns: vector table_column = [new_table_column("Name"), new_table_column("Age").width(80.0).numeric()];
+    let before: table_order = state.order;
+    page.expand().sortable_table(&columns, 100000, &mutable state.chosen, &mutable state.order, fn(row: int, column: int, cell: &ui): unit -> fill_cell(row, column, cell));
+    if (before != state.order) { state.turns := state.turns + 1; };
+}
+
+def fill_cell(row: int, column: int, cell: &ui): unit { cell.label(&(if (column == 0) { int_to_text(row) } else { "years" })); }
+
+def open_people(): test_harness<people> {
+    let start: people = { chosen: 0, order: new_table_order(0, false), turns: 0 };
+    return new_test_harness(new_window("People").size(400.0, 439.0), start, people_view);
+}
+
+@@test
+def only_the_rows_in_sight_are_made(): unit {
+    let screen: mutable test_harness<people> = open_people();
+    assert(screen.has("5") && !screen.has("500") && length(screen.elements()) < 60);
+    screen.hover("5");
+    screen.wheel(20000.0);
+    assert(screen.has("505") && !screen.has("5") && length(screen.elements()) < 60);
+}
+
+@@test
+def the_choice_moves_with_the_keys_and_stays_in_sight(): unit {
+    let screen: mutable test_harness<people> = open_people();
+    screen.click("3");
+    assert(screen.state().chosen == 3);
+    screen.key(key.arrow_down());
+    assert(screen.state().chosen == 4);
+    for _ in 0..20 { screen.key(key.arrow_down()); }
+    screen.wait(0.5);
+    assert(screen.state().chosen == 24 && screen.has("24"));
+    screen.key(key.end());
+    screen.wait(0.5);
+    assert(screen.state().chosen == 99999 && screen.has("99999"));
+}
+
+@@test
+def a_title_sorts_and_turns_the_order(): unit {
+    let screen: mutable test_harness<people> = open_people();
+    screen.click("Age");
+    assert(screen.state().order.column() == 1 && !screen.state().order.is_descending());
+    screen.click("Age");
+    assert(screen.state().order.is_descending() && screen.state().turns == 2);
+}
+
+def nested_view(state: &mutable people, page: &ui): unit {
+    let area: ui = page.expand().spacing(0.0).scroll_area();
+    if (state.turns > 0) { area.height(300.0).row(); };
+    let columns: vector table_column = [new_table_column("Name")];
+    let card: ui = area.expand().padding(0.0).card();
+    card.table(&columns, 100000, &mutable state.chosen, fn(row: int, column: int, cell: &ui): unit -> fill_cell(row, column, cell));
+}
+
+@@test
+def a_table_in_a_scroll_area_still_makes_only_what_is_in_sight(): unit {
+    for turns in 0..2 {
+        let start: people = { chosen: 0, order: new_table_order(0, false), turns: turns };
+        let screen: mutable test_harness<people> = new_test_harness(new_window("People").size(400.0, 439.0), start, nested_view);
+        screen.wait(0.1);
+        assert(screen.has("5") && length(screen.elements()) < 60);
+    }
+}

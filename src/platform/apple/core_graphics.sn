@@ -1,0 +1,52 @@
+// Places, sizes and pictures of Core Graphics.
+استورد رسوم.مخزن_بكسلات;
+
+// CGPoint, CGSize and CGRect. A picture has its origin at the top left, a window at the bottom left.
+@@اشتق(نسخ، استنساخ)
+عام بنية سجل_نقطة { سين: ع64، صاد: ع64 }
+
+@@اشتق(نسخ، استنساخ)
+عام بنية سجل_مقاس { عرض: ع64، ارتفاع: ع64 }
+
+@@اشتق(نسخ، استنساخ)
+عام بنية سجل_مستطيل { الأصل: سجل_نقطة، الحجم: سجل_مقاس }
+
+عام عرف مساحة_بمقاس(عرض: ع64، ارتفاع: ع64): سجل_مستطيل {
+    أرجع { الأصل: { سين: 0.0، صاد: 0.0 }، الحجم: { عرض: عرض، ارتفاع: ارتفاع } };
+}
+
+خارجي "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation" عرف CFDataCreate(المخصص: ط64، البايتات: *ط32، العدد: ص64): ط64;
+خارجي "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation" عرف CFRelease(الكائن: ط64): فراغ;
+خارجي "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics" ليكن اسم_فضاء_الألوان: ط64 = "kCGColorSpaceSRGB";
+خارجي "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics" عرف CGColorSpaceCreateWithName(الاسم: ط64): ط64;
+خارجي "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics" عرف CGDataProviderCreateWithCFData(البيانات: ط64): ط64;
+خارجي "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics" عرف CGImageCreate(
+    عرض: ط64، ارتفاع: ط64، بتات_المكون: ط64، بتات_البكسل: ط64، بايتات_الصف: ط64، الألوان: ط64، التنسيق: ط32، المزود: ط64، فك_الترميز: ط64، ينعم: ص8،
+    القصد: ص32
+): ط64;
+
+عام عرف أنشئ_فضاء_ألوان(): ط64 { أرجع CGColorSpaceCreateWithName(اسم_فضاء_الألوان); }
+
+// A copy of the picture, which belongs to the caller.
+عام عرف أنشئ_صورة(صورة_معروضة: &مخزن_بكسلات، الألوان: ط64): ط64 {
+    ليكن عرض: ط64 = صورة_معروضة.العرض() مثل ط64;
+    ليكن ارتفاع: ط64 = صورة_معروضة.الارتفاع() مثل ط64;
+    ليكن البكسلات: &متجه ط32 = صورة_معروضة.البكسلات();
+    ليكن البيانات: ط64 = CFDataCreate(0، &(*البكسلات)[0]، الطول(*البكسلات) مثل ص64 * 4);
+    ليكن المزود: ط64 = CGDataProviderCreateWithCFData(البيانات);
+    // kCGImageAlphaNoneSkipFirst and kCGBitmapByteOrder32Little: blue comes first in memory.
+    ليكن الصورة: ط64 = CGImageCreate(عرض، ارتفاع، 8، 32، عرض * 4، الألوان، 0x2006، المزود، 0، 0، 0);
+    CFRelease(المزود);
+    CFRelease(البيانات);
+    أرجع الصورة;
+}
+
+عام عرف حرر_كائنا(الكائن: ط64): فراغ { CFRelease(الكائن); }
+
+عام مرادف point_record = سجل_نقطة;
+عام مرادف size_record = سجل_مقاس;
+عام مرادف rectangle_record = سجل_مستطيل;
+عام مرادف area_of = مساحة_بمقاس;
+عام مرادف new_color_space = أنشئ_فضاء_ألوان;
+عام مرادف new_image = أنشئ_صورة;
+عام مرادف release_object = حرر_كائنا;

@@ -1,0 +1,5 @@
+// macOS, through the functions and classes of AppKit.
+module appkit { ar: آب_كت };
+module input_view { ar: منظر_الإدخال };
+module menu_bar { ar: شريط_القوائم };
+module window { ar: نافذة };

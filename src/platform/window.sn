@@ -1,0 +1,56 @@
+// The one contract of a system: a window it opens, and the object the window reports to. A system gives a function
+// `run_platform(options, handler)`, which runs until the window is closed, and a type with the trait `platform_window`.
+استورد رسوم.مخزن_بكسلات;
+استورد رسوم.مستطيل;
+استورد واجهة.نوافذ.حدث;
+استورد واجهة.نوافذ.مؤشر;
+
+// What a system may lack. The toolkit asks before it relies on one.
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد مرفق_نافذة { حوم_المؤشر، شريط_العنوان، تغيير_الحجم، لوحة_مفاتيح_شاشة }
+
+// What a title bar drawn by the toolkit asks of the window.
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد أمر_شريط_العنوان { تحريك، تصغير، تكبير }
+
+عام سمة نافذة_منصة {
+    // Width and height of the contents, in points.
+    عرف الحجم مرادف size(هذا: &الذات): (ع32، ع32);
+    // Pixels in a point.
+    عرف المقياس مرادف scale(هذا: &الذات): ع32;
+    عرف هل_يدعم مرادف supports(هذا: &الذات، المرفق: مرفق_نافذة): منطقي;
+    // Shows the picture. The parts are what changed since the last time; the rest is as it was.
+    عرف اعرض_البكسلات مرادف present(هذا: &متغير الذات، صورة_معروضة: &مخزن_بكسلات، المعدلة: &متجه حدود_بكسلات): فراغ;
+    // Asks for `redraw_requested` after so many seconds, or sooner; 0 is at the next picture of the screen.
+    عرف اطلب_إعادة_الرسم مرادف request_redraw(هذا: &متغير الذات، اللاحق: ع64): فراغ;
+    عرف close(هذا: &متغير الذات): فراغ;
+
+    // What a system may leave out.
+    عرف اضبط_العنوان مرادف set_title(هذا: &متغير الذات، _العنوان: &نصي): فراغ { }
+    عرف اضبط_شكل_المؤشر مرادف set_cursor(هذا: &متغير الذات، _شكل: شكل_المؤشر): فراغ { }
+    // Where text is being typed, for the window of an input method; none when no text is.
+    عرف اضبط_موضع_الإدخال مرادف set_input_position(هذا: &متغير الذات، _المكان: اختياري مستطيل): فراغ { }
+    عرف انسخ مرادف copy(هذا: &متغير الذات، _النص: &نصي): منطقي { أرجع خطأ; }
+    // The text of the clipboard. A system that gets it later answers none and reports `text_pasted`.
+    عرف ألصق مرادف paste(هذا: &متغير الذات): اختياري نص { أرجع لا_شيء; }
+    عرف هل_يفضل_الداكن مرادف prefers_dark(هذا: &الذات): اختياري منطقي { أرجع لا_شيء; }
+    // Makes the frame of the window go with the contents.
+    عرف اضبط_الداكن مرادف set_dark(هذا: &متغير الذات، _داكن: منطقي): فراغ { }
+    عرف نفذ_أمر_الشريط مرادف act(هذا: &متغير الذات، _الأمر: أمر_شريط_العنوان): فراغ { }
+}
+
+عام سمة معالج_أحداث {
+    عرف عند_حدث مرادف on_event(هذا: &متغير الذات، النافذة: &متغير ديناميكي نافذة_منصة، الحدث: حدث_نافذة): فراغ;
+}
+
+عام مرادف window_capability = مرفق_نافذة;
+عام مرادف window_capability.pointer_hover = مرفق_نافذة.حوم_المؤشر;
+عام مرادف window_capability.title_bar = مرفق_نافذة.شريط_العنوان;
+عام مرادف window_capability.resizing = مرفق_نافذة.تغيير_الحجم;
+عام مرادف window_capability.screen_keyboard = مرفق_نافذة.لوحة_مفاتيح_شاشة;
+عام مرادف title_bar_action = أمر_شريط_العنوان;
+عام مرادف title_bar_action.move = أمر_شريط_العنوان.تحريك;
+عام مرادف title_bar_action.minimize = أمر_شريط_العنوان.تصغير;
+عام مرادف title_bar_action.maximize = أمر_شريط_العنوان.تكبير;
+عام مرادف platform_window = نافذة_منصة;
+عام مرادف event_handler = معالج_أحداث;

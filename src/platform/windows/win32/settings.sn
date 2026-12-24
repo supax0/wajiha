@@ -1,0 +1,23 @@
+// The light or dark colors a person has chosen, and the frame of the window that goes with them.
+استورد واجهة.منصات.ويندوز.وين32.حافظة;
+استورد واجهة.منصات.ويندوز.وين32.دوال_النوافذ;
+
+// AppsUseLightTheme is what the programs of the system read.
+عام عرف اقرأ_الداكن(): منطقي {
+    ليكن المجلد: متجه ط16 = وحدات_منتهية("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize");
+    ليكن الاسم: متجه ط16 = وحدات_منتهية("AppsUseLightTheme");
+    ليكن القيمة: متغير ط32 = 1;
+    ليكن الحجم: متغير ط32 = 4;
+    // HKEY_CURRENT_USER, and RRF_RT_REG_DWORD.
+    ليكن الإخفاق: ص32 = RegGetValueW(0xFFFFFFFF80000001، &المجلد[0]، &الاسم[0]، 0x10، 0، &متغير القيمة، &متغير الحجم);
+    أرجع الإخفاق == 0 && القيمة == 0;
+}
+
+// DWMWA_USE_IMMERSIVE_DARK_MODE
+عام عرف اضبط_إطارا_داكنا(الهدف: ط64، داكن: منطقي): فراغ {
+    ليكن القيمة: ط32 = إذا (داكن) { 1 } وإلا { 0 };
+    DwmSetWindowAttribute(الهدف، 20، &القيمة، 4);
+}
+
+عام مرادف read_is_dark = اقرأ_الداكن;
+عام مرادف set_dark_frame = اضبط_إطارا_داكنا;

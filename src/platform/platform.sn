@@ -1,0 +1,6 @@
+module apple { ar: آبل };
+module current { ar: الحالية };
+module headless { ar: بلا_شاشة };
+module unix { ar: يونكس };
+module window { ar: نافذة };
+module windows { ar: ويندوز };

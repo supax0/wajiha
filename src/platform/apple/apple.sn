@@ -1,0 +1,5 @@
+// What the systems of Apple share.
+module core_graphics { ar: كور_جرافكس };
+module foundation { ar: فاونديشن };
+module macos { ar: ماك };
+module objective_c { ar: أوبجكتف_سي };

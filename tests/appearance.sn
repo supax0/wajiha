@@ -1,0 +1,53 @@
+// Light and dark, the direction and the digits of a window, and how little of it is painted again.
+import std.debug.assert;
+import graphics.rectangle;
+import wajiha;
+import wajiha.testing;
+
+struct choices { dark: bool, mirrored: bool, digits: bool }
+
+def choices_view(state: &mutable choices, page: &ui): unit {
+    if (page.switch("Dark", &mutable state.dark)) { page.set_color_scheme(if (state.dark) { color_scheme.dark() } else { color_scheme.light() }); };
+    if (page.switch("Mirrored", &mutable state.mirrored)) { page.set_right_to_left(state.mirrored); };
+    if (page.switch("Digits", &mutable state.digits)) { page.set_arabic_digits(state.digits); };
+    page.label(if (page.is_dark()) { "It is dark" } else { "It is light" });
+    page.accessible_name("Drawing").height(60.0).canvas(fn(area: &mutable canvas): unit -> draw_square(area));
+}
+
+def draw_square(area: &mutable canvas): unit { area.fill_rectangle(new_rectangle(10.0, 10.0, 20.0, 20.0), color_from_hex(0x123456)); }
+
+def open_choices(): test_harness<choices> {
+    let start: choices = { dark: false, mirrored: false, digits: false };
+    return new_test_harness(new_window("Choices").size(300.0, 300.0).color_scheme(color_scheme.light()), start, choices_view);
+}
+
+@@test
+def a_choice_changes_the_window_at_once(): unit {
+    let screen: mutable test_harness<choices> = open_choices();
+    assert(screen.has("It is light"));
+    screen.click("Dark");
+    assert(screen.has("It is dark"));
+    screen.click("Mirrored");
+    assert(screen.picture().pixel(2, 2) != color_from_hex(0xFFFFFF) && screen.state().mirrored);
+}
+
+@@test
+def a_canvas_is_drawn_in_its_place(): unit {
+    let screen: test_harness<choices> = open_choices();
+    let place: rectangle = screen.place("Drawing");
+    assert(screen.picture().pixel(place.x() as int + 15, place.y() as int + 15) == color_from_hex(0x123456));
+    assert(screen.picture().pixel(place.x() as int + 35, place.y() as int + 15) != color_from_hex(0x123456));
+}
+
+// A frame without a change paints nothing, and one with a change paints around it.
+@@test
+def a_change_paints_its_own_place(): unit {
+    let screen: mutable test_harness<choices> = open_choices();
+    assert(screen.screen().changed_pixels() == 300 * 300);
+    screen.wait(0.1);
+    assert(screen.screen().changed_pixels() == 0);
+    screen.hover("Digits");
+    screen.wait(0.05);
+    let changed: int = screen.screen().changed_pixels();
+    assert(changed > 0 && changed < 300 * 300 / 3);
+}

@@ -1,0 +1,8 @@
+// Wayland, spoken over the socket of the compositor.
+module clipboard { ar: حافظة };
+module cursor_theme { ar: سمة_المؤشر };
+module input_method { ar: أسلوب_الإدخال };
+module keyboard { ar: لوحة_مفاتيح };
+module protocol { ar: بروتوكول };
+module shared_memory { ar: ذاكرة_مشتركة };
+module window { ar: نافذة };

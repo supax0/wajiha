@@ -1,0 +1,5 @@
+// The X Window System.
+module clipboard { ar: حافظة };
+module input_method { ar: أسلوب_الإدخال };
+module window { ar: نافذة };
+module xlib { ar: إكس_ليب };

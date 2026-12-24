@@ -1,0 +1,55 @@
+// What the window asks of AppKit.
+استورد واجهة.منصات.آبل.فاونديشن;
+استورد واجهة.منصات.آبل.أوبجكتف_سي;
+
+عام خارجي "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit" ليكن وضع_دورة_التتبع: ط64 = "NSEventTrackingRunLoopMode";
+خارجي "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit" ليكن نوع_النص: ط64 = "NSPasteboardTypeString";
+خارجي "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit" ليكن اسم_الفاتح: ط64 = "NSAppearanceNameAqua";
+خارجي "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit" ليكن اسم_الداكن: ط64 = "NSAppearanceNameDarkAqua";
+
+// NSEventModifierFlags
+عام ليكن علم_العالي: ط64 = 0x20000;
+عام ليكن علم_التحكم: ط64 = 0x40000;
+عام ليكن علم_الخيار: ط64 = 0x80000;
+عام ليكن علم_الأوامر: ط64 = 0x100000;
+
+عام عرف التطبيق(): ط64 { أرجع اسأل(صنف_باسم("NSApplication")، "sharedApplication"); }
+
+عام عرف اقرأ_الداكن(): منطقي {
+    ليكن الأسماء: ط64 = اسأل_بقيمة(قائمة_من(اسم_الفاتح)، "arrayByAddingObject:"، اسم_الداكن);
+    ليكن الأنسب: ط64 = اسأل_بقيمة(اسأل(التطبيق()، "effectiveAppearance")، "bestMatchFromAppearancesWithNames:"، الأسماء);
+    أرجع الأنسب != 0 && اسأل_عن_حقيقة_بقيمة(الأنسب، "isEqualToString:"، اسم_الداكن);
+}
+
+عام عرف اضبط_إطارا_داكنا(النافذة: ط64، داكنة: منطقي): فراغ {
+    ليكن الاسم: ط64 = إذا (داكنة) { اسم_الداكن } وإلا { اسم_الفاتح };
+    اسأل_بقيمة(النافذة، "setAppearance:"، اسأل_بقيمة(صنف_باسم("NSAppearance")، "appearanceNamed:"، الاسم));
+}
+
+عام عرف انسخ_إلى_الحافظة(النص: &نصي): منطقي {
+    ليكن اللوح: ط64 = اسأل(صنف_باسم("NSPasteboard")، "generalPasteboard");
+    اسأل(اللوح، "clearContents");
+    أرجع (اسأل_بقيمتين(اللوح، "setString:forType:"، نص_النظام(النص)، نوع_النص) & 0xFF) != 0;
+}
+
+عام عرف الصق_نصا(): اختياري نص {
+    ليكن النص: ط64 = اسأل_بقيمة(اسأل(صنف_باسم("NSPasteboard")، "generalPasteboard")، "stringForType:"، نوع_النص);
+    أرجع إذا (النص != 0) { موجود(نص_من_النظام(النص)) } وإلا { لا_شيء };
+}
+
+// NSDate of so many seconds from now; none is never.
+عام عرف الوقت_بعد(الثواني: اختياري ع64): ط64 {
+    ليكن الأوقات: ط64 = صنف_باسم("NSDate");
+    أرجع طابق الثواني مع | موجود(العدد) -> اسأل_بعشري(الأوقات، "dateWithTimeIntervalSinceNow:"، العدد) | لا_شيء -> اسأل(الأوقات، "distantFuture");
+}
+
+عام مرادف shift_flag = علم_العالي;
+عام مرادف control_flag = علم_التحكم;
+عام مرادف option_flag = علم_الخيار;
+عام مرادف command_flag = علم_الأوامر;
+عام مرادف application = التطبيق;
+عام مرادف read_is_dark = اقرأ_الداكن;
+عام مرادف set_dark_frame = اضبط_إطارا_داكنا;
+عام مرادف copy_text_out = انسخ_إلى_الحافظة;
+عام مرادف paste_text = الصق_نصا;
+عام مرادف date_after = الوقت_بعد;

@@ -1,0 +1,76 @@
+// A list of tasks: write one, finish it, see what is left.
+import std.collections.vector;
+import std.text.number;
+import std.text.transform;
+import wajiha;
+
+struct task { number: int, title: string, due: string, is_urgent: bool, is_done: bool }
+
+struct tasks { all: vector task, draft: string, filter: int, next: int }
+
+def new_task(number: int, title: string, due: string, is_urgent: bool, is_done: bool): task {
+    return { number: number, title: title, due: due, is_urgent: is_urgent, is_done: is_done };
+}
+
+def add_draft(state: &mutable tasks): unit {
+    let title: string = trim(&state.draft);
+    if (length(title) == 0) { return; };
+    insert_at(&mutable state.all, 0, new_task(state.next, title, "Today", false, false));
+    state.next := state.next + 1;
+    state.draft := "";
+}
+
+// Shows one task; answers whether it was deleted.
+def show_task(list: &ui, one: &mutable task): bool {
+    let line: ui = list.id(&int_to_text(one.number)).padding_sides(16.0, 8.0).spacing(12.0).row();
+    let front: color_role = if (one.is_done) { color_role.disabled_text() } else { color_role.text() };
+    line.expand().text_color(front).checkbox(&one.title, &mutable one.is_done);
+    let is_late: bool = one.is_urgent && !one.is_done;
+    line.text_style(text_style.caption()).text_color(if (is_late) { color_role.warning() } else { color_role.secondary_text() }).label(&one.due);
+    return line.text_color(color_role.secondary_text()).flat_button("Delete");
+}
+
+def view(state: &mutable tasks, page: &ui): unit {
+    let done: mutable int = 0;
+    for one in &state.all { if (one.is_done) { done := done + 1; }; }
+    let left: int = length(state.all) - done;
+
+    let body: ui = page.expand().padding(24.0).spacing(16.0).column();
+    let top: ui = body.row();
+    let titles: ui = top.expand().spacing(2.0).column();
+    titles.text_style(text_style.large_title()).label("My tasks");
+    titles.text_color(color_role.secondary_text()).label(&concat(concat(int_to_text(left), " left, "), concat(int_to_text(done), " done")));
+    let filters: ui = top.spacing(4.0).row();
+    if (filters.selected(state.filter == 0).flat_button("All")) { state.filter := 0; };
+    if (filters.selected(state.filter == 1).flat_button("Open")) { state.filter := 1; };
+    if (filters.selected(state.filter == 2).flat_button("Done")) { state.filter := 2; };
+    body.accessible_name("Done").progress_bar(if (done == 0) { 0.0 } else { done as f64 / length(state.all) as f64 });
+
+    let entry: ui = body.row();
+    let draft: response = entry.expand().placeholder("What needs to be done?").text_field(&mutable state.draft);
+    if (entry.primary_button("Add") || draft.is_submitted()) { add_draft(state); };
+
+    let card: ui = body.expand().padding(0.0).card();
+    let list: ui = card.expand().spacing(0.0).scroll_area();
+    let removed: mutable int = -1;
+    for i in 0..length(state.all) {
+        let is_hidden: bool = state.filter == 1 && state.all[i].is_done || state.filter == 2 && !state.all[i].is_done;
+        if (!is_hidden) {
+            if (show_task(&list, &mutable state.all[i])) { removed := i; };
+            list.separator();
+        };
+    }
+    if (removed >= 0) { remove_at(&mutable state.all, removed as uint); };
+}
+
+def main(): int {
+    let start: tasks = {
+        all: [
+            new_task(1, "Review the budget with Salma", "Today", true, false), new_task(2, "Send the workshop invitations", "Today", false, true),
+            new_task(3, "Book the hall for Thursday", "Tomorrow", false, false), new_task(4, "Prepare the slides for the opening", "Wednesday", false, false),
+            new_task(5, "Order lunch for thirty people", "Wednesday", false, false), new_task(6, "Print the name cards", "Yesterday", false, true)
+        ],
+        draft: "", filter: 0, next: 7
+    };
+    return new_window("Tasks").size(680.0, 560.0).run(start, view);
+}

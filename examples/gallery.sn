@@ -1,0 +1,217 @@
+// Every control of the package, on four pages.
+import std.math.float;
+import std.math.trigonometry;
+import std.text.number;
+import std.text.transform;
+import wajiha;
+
+struct gallery {
+    page: int, presses: int, first: bool, second: bool, on: bool, size: int, volume: f64, name: string, secret: string, story: string,
+    city: int, chosen: int, order: table_order, asking: bool, view: image
+}
+
+def part_of(value: f32): f32 { return min_f32(max_f32(value, 0.0), 1.0); }
+
+// A picture made here, so that the example needs no file.
+def hills(): image {
+    let pixels: mutable vector u32 = [];
+    for y in 0..300 {
+        for x in 0..466 {
+            let hill: f32 = 184.0 + sin_f32(x as f32 * 0.0175) * 32.0;
+            let far: f32 = 140.0 + sin_f32(x as f32 * 0.0105 + 2.0) * 44.0;
+            let sun: f32 = hypot_f32(x as f32 - 336.0, y as f32 - 84.0);
+            let sky: color = color_from_hex(0xFDE7C8).mix(color_from_hex(0xF7B27A), y as f32 / 220.0).mix(color_from_hex(0xFFFBEF), part_of(34.0 - sun));
+            append(pixels, sky.mix(color_from_hex(0x4D9A8F), part_of(y as f32 - far)).mix(color_from_hex(0x115E59), part_of(y as f32 - hill)).argb());
+        }
+    }
+    return image_from_pixels(466, pixels);
+}
+
+def buttons_page(state: &mutable gallery, page: &ui): unit {
+    let cards: ui = page.spacing(16.0).grid(2);
+    let buttons: ui = cards.card();
+    buttons.title("Buttons");
+    let kinds: ui = buttons.wrap().row();
+    if (kinds.primary_button("Main")) { state.presses := state.presses + 1; };
+    if (kinds.button("Plain")) { state.presses := state.presses + 1; };
+    if (kinds.flat_button("Quiet")) { state.presses := state.presses + 1; };
+    if (kinds.destructive_button("Delete")) { state.asking := true; };
+    let more: ui = buttons.spacing(14.0).wrap().row();
+    let actions: menu = more.menu("Actions");
+    if (actions.item("Duplicate", "d")) { state.presses := state.presses + 1; };
+    if (actions.item("Archive")) { state.presses := state.presses + 1; };
+    actions.separator();
+    if (actions.destructive_item("Delete")) { state.asking := true; };
+    more.disabled().button("Disabled");
+    if (more.tooltip("Counts as a press too").link("A link")) { state.presses := state.presses + 1; };
+    buttons.text_style(text_style.caption()).label(&concat("Pressed: ", int_to_text(state.presses)));
+
+    let choices: ui = cards.card();
+    choices.title("Choices");
+    let pair: ui = choices.spacing(16.0).grid(2);
+    let boxes: ui = pair.spacing(4.0).column();
+    boxes.checkbox("Send a copy", &mutable state.first);
+    boxes.checkbox("Keep a record", &mutable state.second);
+    boxes.disabled().checkbox("Not available", &mutable state.first);
+    let sizes: ui = pair.spacing(4.0).column();
+    sizes.radio_button("Small", &mutable state.size, 0);
+    sizes.radio_button("Medium", &mutable state.size, 1);
+    sizes.radio_button("Large", &mutable state.size, 2);
+    choices.separator();
+    choices.switch("Wireless", &mutable state.on);
+
+    let amounts: ui = cards.card();
+    amounts.title("Amounts");
+    let sound: ui = amounts.spacing(12.0).row();
+    sound.label("Volume");
+    sound.expand().accessible_name("Volume").slider(&mutable state.volume, 0.0, 100.0, 1.0);
+    sound.width(32.0).text_align(alignment.end()).label(&int_to_text(state.volume as int));
+    amounts.accessible_name("Volume").progress_bar(state.volume / 100.0);
+    let busy: ui = amounts.spacing(10.0).row();
+    busy.accessible_name("Loading").spinner();
+    busy.text_color(color_role.secondary_text()).label("Loading the rest");
+
+    let notes: ui = cards.card();
+    notes.title("Colors with a meaning");
+    notes.text_color(color_role.success()).label("The file was saved.");
+    notes.text_color(color_role.warning()).label("The disk is almost full.");
+    notes.text_color(color_role.error()).label("The network cannot be reached.");
+}
+
+def fields_page(state: &mutable gallery, page: &ui): unit {
+    let cards: ui = page.spacing(16.0).grid(2);
+    let short: ui = cards.card();
+    short.title("Fields of one line");
+    short.placeholder("Name").text_field(&mutable state.name);
+    short.placeholder("Password").password_field(&mutable state.secret);
+    short.accessible_name("City").combo_box(&["Riyadh", "Cairo", "Amman", "Tunis", "Rabat"], &mutable state.city);
+    let fixed: mutable string = "Cannot be changed";
+    short.disabled().text_field(&mutable fixed);
+
+    let long: ui = cards.card();
+    long.title("A text of many lines");
+    long.expand().min_height(150.0).placeholder("Write here").text_area(&mutable state.story);
+
+    let texts: ui = page.spacing(6.0).card();
+    texts.text_style(text_style.large_title()).label("Large title, تصميم الواجهات");
+    texts.title("Title, تصميم الواجهات");
+    texts.text_style(text_style.subtitle()).label("Subtitle, تصميم الواجهات");
+    texts.label("Body text runs on to the next line when it reaches the edge, and mixes العربية with English in the order each is read.");
+    texts.text_style(text_style.caption()).label("Caption, for what matters less");
+    let weights: ui = texts.spacing(18.0).row();
+    weights.label("Regular");
+    weights.font_weight(font_weight.medium()).label("Medium");
+    weights.font_weight(font_weight.bold()).label("Bold");
+}
+
+let rows: int = 100000;
+
+// The number shown in a row: the order is kept by counting from the other end.
+def number_in(row: int, is_descending: bool): int { return if (is_descending) { rows - row } else { row + 1 }; }
+
+def fill_cell(row: int, column: int, cell: &ui, is_descending: bool): unit {
+    let number: int = number_in(row, is_descending);
+    let is_ready: bool = number % 3 != 0;
+    match column with
+    | 0 -> { cell.font_weight(font_weight.medium()).label(&int_to_text(number)); }
+    | 1 -> { cell.text_color(color_role.secondary_text()).label(if (number % 2 == 0) { "Even" } else { "Odd" }); }
+    | 2 -> {
+        let front: color_role = if (is_ready) { color_role.success() } else { color_role.secondary_text() };
+        cell.text_color(front).label(if (is_ready) { "Ready" } else { "Waiting" });
+    }
+    | _ -> { cell.label(&int_to_text(number * number)); };
+}
+
+def table_page(state: &mutable gallery, page: &ui): unit {
+    page.text_color(color_role.secondary_text()).label("A hundred thousand rows; those in sight are the ones made.");
+    let card: ui = page.expand().padding(0.0).card();
+    let columns: vector table_column = [
+        new_table_column("Number").width(80.0).numeric(), new_table_column("Kind"), new_table_column("State"), new_table_column("Square").numeric()
+    ];
+    let is_descending: bool = state.order.is_descending();
+    card.expand().sortable_table(
+        &columns, rows, &mutable state.chosen, &mutable state.order,
+        fn(row: int, column: int, cell: &ui): unit -> fill_cell(row, column, cell, is_descending)
+    );
+}
+
+def draw_ring(area: &mutable canvas, part: f32): unit {
+    let x: f32 = area.width() / 2.0;
+    let y: f32 = area.height() / 2.0;
+    let whole: mutable path = new_path();
+    whole.arc(x, y, 56.0, 0.0, 1.0);
+    let filled: mutable path = new_path();
+    filled.arc(x, y, 56.0, -0.25, part);
+    area.stroke_path(&whole, color_role.border(), 12.0);
+    area.stroke_path(&filled, color_role.accent(), 12.0);
+    area.draw_text(&concat(int_to_text(round_f32(part * 100.0) as int), "%"), x, y, color_role.text(), 24.0, alignment.center(), font_weight.bold());
+}
+
+def draw_wave(area: &mutable canvas): unit {
+    let line: mutable path = new_path();
+    for i in 0..61 {
+        let x: f32 = area.width() * i as f32 / 60.0;
+        let y: f32 = area.height() * (0.5 + sin_f32(i as f32 * 0.22) * 0.28);
+        if (i == 0) { line.move_to(x, y); } else { line.line_to(x, y); };
+    }
+    let under: mutable path = clone(&line);
+    under.line_to(area.width(), area.height());
+    under.line_to(0.0, area.height());
+    let accent: color = area.color(color_role.accent());
+    area.fill_path(&under, accent.with_opacity(0.15));
+    area.stroke_path(&line, accent, 2.5);
+    match area.pointer() with
+    | some((x, _)) -> { area.fill_rectangle(new_rectangle(x, 0.0, 1.0, area.height()), color_role.secondary_text()); }
+    | none -> { };
+}
+
+def drawing_page(state: &mutable gallery, page: &ui): unit {
+    let cards: ui = page.spacing(16.0).grid(2);
+    let photo: ui = cards.card();
+    photo.title("Image");
+    photo.height(170.0).corner_radius(8.0).accessible_name("Hills at sunset").image(&state.view);
+    let ring: ui = cards.card();
+    ring.title("Arc");
+    let part: f32 = (state.volume / 100.0) as f32;
+    ring.height(170.0).accessible_name("Volume as a ring").canvas(fn(area: &mutable canvas): unit -> draw_ring(area, part));
+    let wave: ui = page.card();
+    wave.title("Area and line");
+    wave.height(150.0).accessible_name("A wave").canvas(draw_wave);
+}
+
+def view(state: &mutable gallery, page: &ui): unit {
+    let whole: ui = page.expand().spacing(0.0).align_items(alignment.stretch()).row();
+    let side: ui = whole.width(190.0).padding(14.0).spacing(4.0).background(color_role.surface()).column();
+    side.padding_sides(10.0, 8.0).column().title("Gallery");
+    let names: vector string = ["Buttons", "Fields", "Table", "Drawing"];
+    for i in 0..length(names) { if (side.selected(state.page == i).flat_button(&names[i])) { state.page := i; }; }
+    side.spacer();
+    let is_dark: mutable bool = page.is_dark();
+    if (side.padding_sides(10.0, 0.0).switch("Dark", &mutable is_dark)) {
+        page.set_color_scheme(if (is_dark) { color_scheme.dark() } else { color_scheme.light() });
+    };
+    whole.separator();
+    let body: ui = whole.expand().padding(20.0).spacing(16.0).scroll_area();
+    match state.page with
+    | 0 -> { buttons_page(state, &body); }
+    | 1 -> { fields_page(state, &body); }
+    | 2 -> { table_page(state, &body); }
+    | _ -> { drawing_page(state, &body); };
+    match page.dialog("Delete the sample?", &mutable state.asking) with
+    | some(question) -> {
+        question.text_color(color_role.secondary_text()).label("Nothing is lost: this is a gallery.");
+        let answers: ui = question.justify_content(justification.end()).row();
+        if (answers.button("Cancel")) { state.asking := false; };
+        if (answers.destructive_button("Delete")) { state.asking := false; };
+    }
+    | none -> { };
+}
+
+def main(): int {
+    let start: gallery = {
+        page: 0, presses: 0, first: true, second: false, on: true, size: 1, volume: 64.0, name: "Salma Nasser", secret: "wajiha",
+        story: "Dear Noura,\n\nThe samples arrived this morning.\nوصلت العينات صباح اليوم، وعددها 12.", city: 1, chosen: 2,
+        order: new_table_order(0, false), asking: false, view: hills()
+    };
+    return new_window("Gallery").size(900.0, 660.0).run(start, view);
+}

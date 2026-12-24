@@ -1,0 +1,21 @@
+[package]
+name = "wajiha"
+version = "0.1.0"
+description = "Windows, controls and text for desktop applications, in Arabic and English"
+license = "MIT"
+repository = "https://github.com/supax0/wajiha"
+
+[package.names]
+ar = "واجهة"
+
+[dependencies]
+graphics = "0.1.0"
+text_layout = "0.1.0"
+unicode_algorithms = "0.1.2"
+
+[features]
+default = ["default_fonts"]
+default_fonts = []
+
+[lib]
+path = "src/wajiha.sn"

@@ -1,0 +1,7 @@
+// The desktops of Linux.
+module c_library { ar: مكتبة_سي };
+module desktop_settings { ar: إعدادات_سطح_المكتب };
+module display_server { ar: خادم_العرض };
+module wayland { ar: وايلاند };
+module x11 { ar: إكس11 };
+module xkb_common { ar: إكس_كي_بي };

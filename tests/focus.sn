@@ -1,0 +1,42 @@
+// The Tab key: the order of the view, a group as one stop, and a layer that keeps the focus and gives it back.
+import std.debug.assert;
+import wajiha;
+import wajiha.testing;
+
+struct settings { name: string, size: int, city: int, volume: f64 }
+
+def settings_view(state: &mutable settings, page: &ui): unit {
+    page.placeholder("Name").text_field(&mutable state.name);
+    let sizes: ui = page.row();
+    sizes.radio_button("Small", &mutable state.size, 0);
+    sizes.radio_button("Large", &mutable state.size, 1);
+    page.disabled().button("Closed");
+    page.accessible_name("City").combo_box(&["Riyadh", "Cairo"], &mutable state.city);
+    page.button("Save");
+}
+
+def open_settings(): test_harness<settings> {
+    let start: settings = { name: "", size: 1, city: 0, volume: 0.0 };
+    return new_test_harness(new_window("Settings").size(400.0, 300.0), start, settings_view);
+}
+
+@@test
+def tab_goes_through_the_controls(): unit {
+    let screen: mutable test_harness<settings> = open_settings();
+    for name in ["Name", "Large", "City", "Save", "Name"] {
+        screen.key(key.tab());
+        assert(screen.focused_name() == name);
+    }
+    screen.key(key.tab(), false, true);
+    assert(screen.focused_name() == "Save");
+}
+
+@@test
+def a_list_gives_the_focus_back(): unit {
+    let screen: mutable test_harness<settings> = open_settings();
+    screen.click("City");
+    assert(screen.focused_name() == "Riyadh");
+    screen.key(key.arrow_down());
+    screen.key(key.enter());
+    assert(screen.focused_name() == "City" && screen.state().city == 1);
+}

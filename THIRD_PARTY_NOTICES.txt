@@ -1,0 +1,11 @@
+wajiha carries three weights of the font IBM Plex Sans Arabic, in src/fonts:
+
+  IBMPlexSansArabic-Regular.ttf
+  IBMPlexSansArabic-Medium.ttf
+  IBMPlexSansArabic-SemiBold.ttf
+
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+
+The files are version 1.101 as published at https://github.com/google/fonts, unchanged. They are licensed under
+the SIL Open Font License, Version 1.1, whose text is in src/fonts/OFL.txt. A program built with the feature
+default_fonts contains them. IBM has no part in this package.

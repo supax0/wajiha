@@ -1,0 +1,4 @@
+module event { ar: حدث };
+module keyboard { ar: لوحة_مفاتيح };
+module options { ar: خيارات };
+module pointer { ar: مؤشر };

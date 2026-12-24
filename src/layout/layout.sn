@@ -1,0 +1,4 @@
+module alignment { ar: محاذاة };
+module constraints { ar: قيود };
+module flex { ar: مرن };
+module grid { ar: شبكة };

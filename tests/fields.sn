@@ -1,0 +1,167 @@
+// Fields: typing, submitting, the clipboard, undoing, carets where Arabic and English meet, and text that the
+// application changes.
+import std.debug.assert;
+import graphics.rectangle;
+import wajiha;
+import wajiha.testing;
+
+struct form { name: string, sent: string, story: string, secret: string }
+
+def form_view(state: &mutable form, page: &ui): unit {
+    let name: response = page.placeholder("Name").text_field(&mutable state.name);
+    if (page.primary_button("Send") || name.is_submitted()) {
+        state.sent := clone(&state.name);
+        state.name := "";
+    };
+    page.placeholder("Story").text_area(&mutable state.story);
+    page.placeholder("Secret").password_field(&mutable state.secret);
+    page.disabled().placeholder("Closed").text_field(&mutable state.sent);
+}
+
+def open_form(name: string, story: string, mirrored: bool): test_harness<form> {
+    let start: form = { name: name, sent: "", story: story, secret: "" };
+    return new_test_harness(new_window("Form").size(400.0, 400.0).right_to_left(mirrored), start, form_view);
+}
+
+@@test
+def enter_submits_and_the_application_empties_the_field(): unit {
+    let screen: mutable test_harness<form> = open_form("", "", false);
+    screen.click("Name");
+    screen.type_text("Salma");
+    assert(screen.value("Name") == "Salma");
+    screen.key(key.enter());
+    assert(screen.state().sent == "Salma");
+    assert(screen.value("Name") == "");
+    screen.type_text("Omar");
+    screen.click("Send");
+    assert(screen.state().sent == "Omar");
+}
+
+@@test
+def enter_starts_a_line_in_an_area(): unit {
+    let screen: mutable test_harness<form> = open_form("", "", false);
+    screen.click("Story");
+    screen.type_text("one");
+    screen.key(key.enter());
+    screen.type_text("two");
+    assert(screen.state().story == "one\ntwo");
+    screen.key(key.arrow_up());
+    screen.type_text("!");
+    assert(screen.state().story == "one!\ntwo");
+}
+
+@@test
+def copy_cut_and_paste(): unit {
+    let screen: mutable test_harness<form> = open_form("notebook", "", false);
+    screen.click("Name");
+    screen.shortcut("a");
+    screen.shortcut("c");
+    screen.key(key.end());
+    screen.shortcut("v");
+    assert(screen.state().name == "notebooknotebook");
+    screen.shortcut("a");
+    screen.shortcut("x");
+    assert(screen.state().name == "" && *screen.screen().clipboard() == "notebooknotebook");
+    screen.click("Story");
+    screen.shortcut("v");
+    assert(screen.state().story == "notebooknotebook");
+}
+
+@@test
+def undo_and_redo(): unit {
+    let screen: mutable test_harness<form> = open_form("", "", false);
+    screen.click("Name");
+    screen.type_text("a");
+    screen.type_text("b");
+    screen.key(key.backspace());
+    assert(screen.state().name == "a");
+    screen.shortcut("z");
+    assert(screen.state().name == "ab");
+    screen.shortcut("z");
+    assert(screen.state().name == "");
+    screen.shortcut("z", true);
+    assert(screen.state().name == "ab");
+}
+
+@@test
+def two_presses_choose_a_word_and_three_a_line(): unit {
+    let screen: mutable test_harness<form> = open_form("", "blue green\nred", false);
+    let place: rectangle = screen.place("Story");
+    screen.click_at(place.x() + 20.0, place.y() + 24.0);
+    screen.press(2);
+    screen.type_text("grey");
+    assert(screen.state().story == "grey green\nred");
+    screen.press(3);
+    screen.type_text("white");
+    assert(screen.state().story == "white\nred");
+}
+
+@@test
+def a_secret_is_not_read_out_and_a_closed_field_takes_nothing(): unit {
+    let screen: mutable test_harness<form> = open_form("", "", false);
+    screen.click("Secret");
+    screen.type_text("sesame");
+    assert(screen.state().secret == "sesame");
+    assert(screen.value("Secret") == "");
+    screen.click("Closed");
+    screen.type_text("x");
+    assert(screen.state().sent == "");
+}
+
+@@test
+def left_goes_forward_in_arabic(): unit {
+    let screen: mutable test_harness<form> = open_form("سلام", "", true);
+    screen.click("Name");
+    screen.key(key.home());
+    screen.key(key.arrow_left());
+    screen.type_text("-");
+    assert(screen.state().name == "س-لام");
+}
+
+// Seen from the left: "ab", then the Arabic word from its end to its start, then "cd".
+@@test
+def an_arrow_crosses_both_directions_without_jumping(): unit {
+    let screen: mutable test_harness<form> = open_form("ab سلم cd", "", false);
+    screen.click("Name");
+    screen.key(key.home());
+    for _ in 0..4 { screen.key(key.arrow_right()); }
+    screen.type_text("-");
+    assert(screen.state().name == "ab سل-م cd");
+}
+
+@@test
+def shift_and_an_arrow_choose(): unit {
+    let screen: mutable test_harness<form> = open_form("مرحبا world", "", true);
+    screen.click("Name");
+    screen.key(key.home());
+    for _ in 0..5 { screen.key(key.arrow_left(), false, true); }
+    screen.type_text("hello");
+    assert(screen.state().name == "hello world");
+}
+
+// A field asks for the window of an input method at its caret, and only while it has the focus.
+@@test
+def the_input_method_follows_the_caret(): unit {
+    let screen: mutable test_harness<form> = open_form("", "", false);
+    assert(!has_input_position(&screen));
+    screen.click("Name");
+    assert(has_input_position(&screen));
+}
+
+def has_input_position(screen: &test_harness<form>): bool { return match screen.screen().input_position() with | some(_) -> true | none -> false; }
+
+def search_view(state: &mutable form, page: &ui): unit {
+    if (page.button("Send")) { state.sent := "yes"; };
+    page.focused(state.sent == "yes").placeholder("Name").text_field(&mutable state.name);
+    state.sent := "";
+}
+
+@@test
+def the_application_gives_a_field_the_keyboard(): unit {
+    let start: form = { name: "", sent: "", story: "", secret: "" };
+    let screen: mutable test_harness<form> = new_test_harness(new_window("Search").size(400.0, 200.0), start, search_view);
+    screen.type_text("lost");
+    screen.click("Send");
+    screen.type_text("Salma");
+    assert(screen.state().name == "Salma");
+}

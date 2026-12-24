@@ -1,0 +1,19 @@
+// The smallest complete program: a window that counts.
+import std.text.number;
+import wajiha;
+
+struct counter { count: int }
+
+def view(state: &mutable counter, page: &ui): unit {
+    let middle: ui = page.expand().justify_content(justification.center()).align_items(alignment.center()).spacing(8.0).column();
+    middle.text_color(color_role.secondary_text()).label("Glasses of water today");
+    middle.font_size(56.0).font_weight(font_weight.bold()).label(&int_to_text(state.count));
+    let buttons: ui = middle.spacing(10.0).padding_sides(0.0, 12.0).row();
+    if (buttons.disabled(state.count == 0).button("Undo")) { state.count := state.count - 1; };
+    if (buttons.primary_button("Drink")) { state.count := state.count + 1; };
+}
+
+def main(): int {
+    let start: counter = { count: 0 };
+    return new_window("Water").size(420.0, 300.0).run(start, view);
+}

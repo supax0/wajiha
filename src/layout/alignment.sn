@@ -1,0 +1,20 @@
+// Where elements sit in the room they are given. Start is the left edge, or the right one from right to left.
+
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد محاذاة { البداية، الوسط، النهاية، تمديد، خط_الأساس }
+
+// How a row or a column spreads the room its elements leave.
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد توزيع { البداية، الوسط، النهاية، بين_العناصر }
+
+عام مرادف alignment = محاذاة;
+عام مرادف alignment.start = محاذاة.البداية;
+عام مرادف alignment.center = محاذاة.الوسط;
+عام مرادف alignment.end = محاذاة.النهاية;
+عام مرادف alignment.stretch = محاذاة.تمديد;
+عام مرادف alignment.baseline = محاذاة.خط_الأساس;
+عام مرادف justification = توزيع;
+عام مرادف justification.start = توزيع.البداية;
+عام مرادف justification.center = توزيع.الوسط;
+عام مرادف justification.end = توزيع.النهاية;
+عام مرادف justification.space_between = توزيع.بين_العناصر;

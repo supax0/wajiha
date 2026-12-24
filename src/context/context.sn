@@ -1,0 +1,7 @@
+module accessibility { ar: إتاحة };
+module focus { ar: تركيز };
+module glyph_cache { ar: مخبأ_المحارف };
+module input { ar: مدخلات };
+module passes { ar: مراحل };
+module tree { ar: شجرة };
+module widget_state { ar: حالة_الودجات };

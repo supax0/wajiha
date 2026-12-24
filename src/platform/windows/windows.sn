@@ -1,0 +1,3 @@
+// Windows, through the functions of its own libraries.
+module win32 { ar: وين32 };
+module window { ar: نافذة };

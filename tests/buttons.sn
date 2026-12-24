@@ -1,0 +1,136 @@
+// Buttons, choices, amounts, menus and dialogs, used with the pointer and with the keyboard.
+import std.debug.assert;
+import wajiha;
+import wajiha.testing;
+
+struct panel { presses: int, on: bool, choice: int, city: int, part: int, volume: f64, asking: bool, closed: int }
+
+def panel_view(state: &mutable panel, page: &ui): unit {
+    if (page.button("Press")) { state.presses := state.presses + 1; };
+    if (page.disabled().button("Closed")) { state.closed := state.closed + 1; };
+    page.checkbox("Agree", &mutable state.on);
+    page.switch("Wireless", &mutable state.on);
+    let sizes: ui = page.column();
+    sizes.radio_button("Small", &mutable state.choice, 0);
+    sizes.radio_button("Medium", &mutable state.choice, 1);
+    sizes.radio_button("Large", &mutable state.choice, 2);
+    page.tabs(&["First", "Second", "Third"], &mutable state.part);
+    page.accessible_name("City").combo_box(&["Riyadh", "Cairo", "Tunis"], &mutable state.city);
+    page.accessible_name("Volume").slider(&mutable state.volume, 0.0, 100.0, 5.0);
+    let more: menu = page.menu("More");
+    if (more.item("Add", "n")) { state.presses := state.presses + 10; };
+    if (more.destructive_item("Delete")) { state.asking := true; };
+    match page.dialog("Sure?", &mutable state.asking) with
+    | some(question) -> { if (question.button("No")) { state.asking := false; }; }
+    | none -> { };
+}
+
+def open_panel(mirrored: bool): test_harness<panel> {
+    let start: panel = { presses: 0, on: false, choice: 0, city: 0, part: 0, volume: 50.0, asking: false, closed: 0 };
+    return new_test_harness(new_window("Panel").size(420.0, 620.0).right_to_left(mirrored), start, panel_view);
+}
+
+@@test
+def a_button_answers_the_pointer_and_the_keyboard(): unit {
+    let screen: mutable test_harness<panel> = open_panel(false);
+    screen.click("Press");
+    assert(screen.state().presses == 1);
+    screen.key(key.enter());
+    screen.key(key.space());
+    assert(screen.state().presses == 3);
+    screen.click("Closed");
+    assert(screen.state().closed == 0);
+}
+
+@@test
+def a_press_let_go_elsewhere_is_no_press(): unit {
+    let screen: mutable test_harness<panel> = open_panel(false);
+    screen.drag("Press", 0.0, 300.0);
+    assert(screen.state().presses == 0);
+}
+
+@@test
+def boxes_and_switches(): unit {
+    let screen: mutable test_harness<panel> = open_panel(false);
+    screen.click("Agree");
+    assert(screen.is_checked("Agree") && screen.is_checked("Wireless"));
+    screen.click("Wireless");
+    assert(!screen.state().on);
+}
+
+@@test
+def arrows_choose_among_choices(): unit {
+    let screen: mutable test_harness<panel> = open_panel(false);
+    screen.click("Medium");
+    assert(screen.state().choice == 1);
+    screen.key(key.arrow_down());
+    assert(screen.state().choice == 2 && screen.focused_name() == "Large");
+}
+
+// The next tab is at the left in a window from right to left.
+@@test
+def arrows_follow_the_direction_of_the_window(): unit {
+    let screen: mutable test_harness<panel> = open_panel(false);
+    screen.click("First");
+    screen.key(key.arrow_right());
+    assert(screen.state().part == 1);
+    let mirrored: mutable test_harness<panel> = open_panel(true);
+    mirrored.click("First");
+    mirrored.key(key.arrow_left());
+    assert(mirrored.state().part == 1);
+}
+
+@@test
+def a_slider_is_dragged_and_stepped(): unit {
+    let screen: mutable test_harness<panel> = open_panel(false);
+    screen.click("Volume");
+    screen.key(key.arrow_right());
+    assert(screen.state().volume == 55.0);
+    screen.key(key.home());
+    assert(screen.state().volume == 0.0);
+    screen.drag("Volume", 1000.0, 0.0);
+    assert(screen.state().volume == 100.0 && screen.value("Volume") == "100");
+    let mirrored: mutable test_harness<panel> = open_panel(true);
+    mirrored.click("Volume");
+    mirrored.key(key.arrow_left());
+    assert(mirrored.state().volume == 55.0);
+}
+
+@@test
+def a_list_of_choices_opens_and_closes(): unit {
+    let screen: mutable test_harness<panel> = open_panel(false);
+    assert(screen.value("City") == "Riyadh" && !screen.has("Tunis"));
+    screen.click("City");
+    assert(screen.has("Tunis"));
+    screen.click("Tunis");
+    assert(screen.state().city == 2 && screen.value("City") == "Tunis");
+    screen.click("City");
+    screen.key(key.escape());
+    assert(!screen.has("Riyadh") && screen.state().city == 2);
+}
+
+@@test
+def a_menu_works_open_and_by_its_keys(): unit {
+    let screen: mutable test_harness<panel> = open_panel(false);
+    screen.shortcut("n");
+    assert(screen.state().presses == 10);
+    screen.click("More");
+    screen.click("Add");
+    assert(screen.state().presses == 20 && !screen.has("Add"));
+}
+
+@@test
+def a_dialog_keeps_the_keyboard_and_escape_closes_it(): unit {
+    let screen: mutable test_harness<panel> = open_panel(false);
+    screen.click("More");
+    screen.click("Delete");
+    assert(screen.state().asking);
+    screen.click("Press");
+    assert(screen.state().presses == 0);
+    for _ in 0..3 {
+        screen.key(key.tab());
+        assert(screen.focused_name() == "No");
+    }
+    screen.key(key.escape());
+    assert(!screen.state().asking);
+}

@@ -1,0 +1,8 @@
+// Win32: the records and functions of the system, and what the window does with them.
+module clipboard { ar: حافظة };
+module input_method { ar: أسلوب_الإدخال };
+module messages { ar: رسائل };
+module painting { ar: رسم };
+module records { ar: سجلات };
+module settings { ar: إعدادات };
+module window_functions { ar: دوال_النوافذ };
