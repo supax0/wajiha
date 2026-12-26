@@ -1,5 +1,5 @@
 // The smallest complete program: a window that counts.
-import std.text.number;
+import std.string.number;
 import wajiha;
 
 struct counter { count: int }

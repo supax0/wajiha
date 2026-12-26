@@ -1,5 +1,6 @@
 // Texts and lists of Foundation.
 استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.واجهة_سي.نص_سي;
 استورد واجهة.منصات.آبل.أوبجكتف_سي;
 
 عام خارجي "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation" ليكن وضع_الدورة_المعتاد: ط64 = "kCFRunLoopDefaultMode";

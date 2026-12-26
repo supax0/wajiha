@@ -4,10 +4,10 @@
 // A view runs again for every change. For an event it runs once to act: the control the event is for answers `true`, or
 // changes the value it was given. Then it runs once more to make the frame, so a frame never shows an old value. Both
 // runs know a control by its place in the tree, or by the identity it was given.
-استورد المكتبة.مجموعات.مجزأة;
-استورد المكتبة.مجموعات.خريطة;
-استورد المكتبة.رياضيات.عشري;
-استورد المكتبة.رياضيات.التفاف;
+استورد المكتبة.مجموعات.تجزئة.خريطة;
+استورد المكتبة.أعداد.عائم64;
+استورد المكتبة.أعداد.عائم32;
+استورد المكتبة.أعداد.أعداد_بلا_إشارة;
 استورد رسوم.لون;
 استورد رسوم.صورة;
 استورد رسوم.رسام;

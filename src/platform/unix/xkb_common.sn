@@ -1,5 +1,6 @@
 // Keys as X11 and Wayland both name them, and the keyboard maps of Wayland, read with libxkbcommon 1.0 or later.
 استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.واجهة_سي.نص_سي;
 استورد المكتبة.بيئة.بيئة_العمل;
 استورد واجهة.منصات.يونكس.مكتبة_سي;
 استورد واجهة.نوافذ.حدث;

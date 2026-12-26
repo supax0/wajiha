@@ -1,6 +1,6 @@
 // The functions and records of Xlib that a window needs, of libX11 1.8 on a 64-bit system. The library is opened while
 // the program runs, so a desktop without it still starts the program.
-استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.واجهة_سي.نص_سي;
 استورد واجهة.منصات.يونكس.مكتبة_سي;
 
 خارجي عرف نداء1(العنوان: ط64، أ: ط64): ط64 = "*";

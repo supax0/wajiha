@@ -1,5 +1,5 @@
 // Light and dark, the direction and the digits of a window, and how little of it is painted again.
-import std.debug.assert;
+import std.panicking;
 import graphics.rectangle;
 import wajiha;
 import wajiha.testing;

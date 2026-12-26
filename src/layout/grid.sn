@@ -1,5 +1,5 @@
 // Grids: the width divided into columns, and the cells filled row after row.
-استورد المكتبة.رياضيات.عشري;
+استورد المكتبة.أعداد.عائم32;
 
 // The first column and the row of a cell.
 @@اشتق(نسخ، استنساخ، تساوي)

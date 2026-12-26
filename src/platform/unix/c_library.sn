@@ -1,6 +1,6 @@
 // The functions of libc that the standard library does not give: libraries opened while the program runs, and
 // waiting for two descriptors.
-استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.واجهة_سي.نص_سي;
 
 بنية بند_انتظار { الواصف: ص32، المطلوب: ص16، الحاصل: ص16 }
 

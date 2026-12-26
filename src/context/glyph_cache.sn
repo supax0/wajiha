@@ -1,12 +1,11 @@
 // Glyphs turned into masks, kept after their first use. A glyph is drawn at one of four places inside a pixel, so that
 // letters keep their distances at every size.
-استورد المكتبة.مجموعات.مجزأة;
-استورد المكتبة.مجموعات.خريطة;
+استورد المكتبة.مجموعات.تجزئة.خريطة;
 استورد رسوم.لون;
 استورد رسوم.رسام;
 استورد رسوم.مسار;
 استورد رسوم.تنقيط;
-استورد المكتبة.رياضيات.عشري;
+استورد المكتبة.أعداد.عائم32;
 استورد تنضيد.خط;
 استورد تنضيد.مجموعة_خطوط;
 استورد تنضيد.أسطر;

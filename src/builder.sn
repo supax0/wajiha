@@ -1,8 +1,8 @@
 // The interface as a view builds it: `ui` is a place in the window where elements are added one after another.
 // Containers return a new `ui` for their inside. What an element needs beyond the usual is said just before it.
-استورد المكتبة.مزامنة.مشترك;
-استورد المكتبة.مزامنة.قفل;
-استورد المكتبة.نصوص.تحويل;
+استورد المكتبة.مزامنة;
+استورد المكتبة.مزامنة.بلا_تسميم.قفل;
+استورد المكتبة.شرائح_نصية.تحويل;
 استورد رسوم.لون;
 استورد رسوم.مستطيل;
 استورد تنضيد.أسطر;

@@ -1,7 +1,8 @@
 // Text of one line that can be edited. The text stays in the application; the field remembers the caret, the selection
 // and what can be undone. Arrows, clicks and selection follow the text as it is seen, in Arabic, in English and where
 // the two meet.
-استورد المكتبة.رياضيات.عشري;
+استورد المكتبة.أعداد.عائم32;
+استورد المكتبة.أعداد.عائم64;
 استورد رسوم.لون;
 استورد رسوم.مستطيل;
 استورد تنضيد.أرقام;

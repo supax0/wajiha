@@ -1,5 +1,5 @@
 // Buttons, choices, amounts, menus and dialogs, used with the pointer and with the keyboard.
-import std.debug.assert;
+import std.panicking;
 import wajiha;
 import wajiha.testing;
 

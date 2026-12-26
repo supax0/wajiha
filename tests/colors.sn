@@ -1,5 +1,5 @@
 // Texts can be read on what is behind them, in light and in dark.
-import std.debug.assert;
+import std.panicking;
 import graphics.color;
 import wajiha.style;
 

@@ -1,6 +1,6 @@
 // The elements of one frame: beside their layout, what each looks like, what it holds and what it means.
-استورد المكتبة.رياضيات.عشري;
-استورد المكتبة.مزامنة.مشترك;
+استورد المكتبة.أعداد.عائم32;
+استورد المكتبة.مزامنة;
 استورد رسوم.لون;
 استورد رسوم.صورة;
 استورد رسوم.مسار;

@@ -1,6 +1,6 @@
 // Where things go: rows, columns, grids, shares, limits, scrolling, and the mirror of a window from right to left.
-import std.debug.assert;
-import std.math.float;
+import std.panicking;
+import std.num.f32;
 import graphics.rectangle;
 import wajiha;
 import wajiha.testing;

@@ -1,9 +1,10 @@
 // One turn of a window: an event is given to the view, the view makes a frame, and the frame is laid out and painted.
 // Every system, and the test harness, drive an application through this one place.
-استورد المكتبة.رياضيات.عشري;
-استورد المكتبة.مزامنة.مشترك;
-استورد المكتبة.مزامنة.قفل;
-استورد المكتبة.وقت.مدة_عشرية;
+استورد المكتبة.أعداد.عائم64;
+استورد المكتبة.أعداد.عائم32;
+استورد المكتبة.مزامنة;
+استورد المكتبة.مزامنة.بلا_تسميم.قفل;
+استورد المكتبة.وقت;
 استورد المكتبة.وقت.لحظة;
 استورد رسوم.لون;
 استورد رسوم.رسام;

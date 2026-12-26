@@ -1,6 +1,6 @@
 // Long lists: only the rows in sight are made, a choice moves with the keys, and a title sorts.
-import std.debug.assert;
-import std.text.number;
+import std.panicking;
+import std.string.number;
 import wajiha;
 import wajiha.testing;
 

@@ -1,6 +1,6 @@
 // Messages to the objects of the system, and classes of our own, by the functions of objc/runtime.h and objc/message.h.
 // Objects and the names of messages are numbers of 64 bits, and 0 is no object.
-استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.واجهة_سي.نص_سي;
 استورد واجهة.منصات.آبل.كور_جرافكس;
 
 خارجي "/usr/lib/libobjc.A.dylib" عرف objc_getClass(الاسم: *ط8): ط64;

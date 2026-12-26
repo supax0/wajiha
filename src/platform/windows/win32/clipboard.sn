@@ -1,5 +1,5 @@
 // Text on the clipboard of Windows, and texts in the UTF-16 of its functions.
-استورد المكتبة.ترميز.يوتيف16;
+استورد المكتبة.نصوص.يوتيف16;
 استورد واجهة.منصات.ويندوز.وين32.دوال_النوافذ;
 
 // CF_UNICODETEXT

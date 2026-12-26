@@ -77,7 +77,7 @@ supax add wajiha
 
 ## الاعتماديات
 
-تثبت تلقائيا: [graphics](https://github.com/supax0/graphics)، [text_layout](https://github.com/supax0/text_layout)، [unicode_algorithms](https://github.com/supax0/unicode_algorithms)
+تثبت تلقائيا: [graphics](https://github.com/supax0/graphics)، [text_layout](https://github.com/supax0/text_layout)، [unicode_bidi](https://github.com/supax0/unicode_bidi)
 
 ## الترخيص
 

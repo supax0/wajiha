@@ -1,9 +1,11 @@
 // Whether the desktop is dark, asked of its settings portal over D-Bus: the D-Bus Specification 0.43, and the setting
 // color-scheme of org.freedesktop.appearance in org.freedesktop.portal.Settings.
 استورد المكتبة.بيئة.بيئة_العمل;
-استورد المكتبة.شبكة.يونكس;
+استورد المكتبة.نظام_التشغيل.يونكس.شبكة;
+استورد المكتبة.نظام_التشغيل.يونكس.شبكة.مجرى;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.نصوص.تحويل;
+استورد المكتبة.شرائح_نصية.تحويل;
+استورد المكتبة.شرائح.وصل;
 استورد واجهة.منصات.يونكس.مكتبة_سي;
 استورد واجهة.نوافذ.حدث;
 

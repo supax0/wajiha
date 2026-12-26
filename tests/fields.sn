@@ -1,6 +1,6 @@
 // Fields: typing, submitting, the clipboard, undoing, carets where Arabic and English meet, and text that the
 // application changes.
-import std.debug.assert;
+import std.panicking;
 import graphics.rectangle;
 import wajiha;
 import wajiha.testing;

@@ -1,8 +1,7 @@
 // Every control of the package, on four pages.
-import std.math.float;
-import std.math.trigonometry;
-import std.text.number;
-import std.text.transform;
+import std.num.f32;
+import std.string.number;
+import std.slice.join;
 import wajiha;
 
 struct gallery {

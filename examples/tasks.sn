@@ -1,7 +1,8 @@
 // A list of tasks: write one, finish it, see what is left.
-import std.collections.vector;
-import std.text.number;
-import std.text.transform;
+import std.vec;
+import std.string.number;
+import std.str.transform;
+import std.slice.join;
 import wajiha;
 
 struct task { number: int, title: string, due: string, is_urgent: bool, is_done: bool }

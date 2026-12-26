@@ -1,6 +1,6 @@
 // Long lists. Only the rows in sight are made, so a hundred thousand of them cost no more than twenty. All rows have one
 // height, which is what lets the bar and the keys find any of them.
-استورد المكتبة.رياضيات.عشري;
+استورد المكتبة.أعداد.عائم32;
 استورد رسوم.لون;
 استورد رسوم.مستطيل;
 استورد واجهة.بناء;

@@ -1,6 +1,6 @@
 // Moving the focus: by Tab through the controls in the order of the view, by arrows inside a group, and into a layer
 // and back when it opens and closes. A set of radio buttons or tabs is one stop of Tab.
-استورد المكتبة.رياضيات.عشري;
+استورد المكتبة.أعداد.عائم32;
 استورد رسوم.مستطيل;
 استورد واجهة.سياق.شجرة;
 استورد واجهة.سياق.حالة_الودجات;

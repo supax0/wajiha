@@ -1,5 +1,5 @@
 // The Tab key: the order of the view, a group as one stop, and a layer that keeps the focus and gives it back.
-import std.debug.assert;
+import std.panicking;
 import wajiha;
 import wajiha.testing;
 
