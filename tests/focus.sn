@@ -2,6 +2,7 @@
 import std.panicking;
 import wajiha;
 import wajiha.testing;
+import wajiha.window.event;
 
 struct settings { name: string, size: int, city: int, volume: f64 }
 
@@ -39,4 +40,36 @@ def a_list_gives_the_focus_back(): unit {
     screen.key(key.arrow_down());
     screen.key(key.enter());
     assert(screen.focused_name() == "City" && screen.state().city == 1);
+}
+
+// A held key stays down until it is let go or the window loses the focus, and does not reach the view while a field is typed in.
+struct player { name: string, starts: int, walks: bool, turns: bool }
+
+def player_view(state: &mutable player, page: &ui): unit {
+    page.placeholder("Name").text_field(&mutable state.name);
+    if (page.key_down(key.arrow_up()) && !state.walks) { state.starts := state.starts + 1; };
+    state.walks := page.key_down(key.arrow_up());
+    state.turns := page.key_down(key.arrow_left());
+}
+
+@@test
+def a_key_stays_down_until_it_is_let_go(): unit {
+    let start: player = { name: "", starts: 0, walks: false, turns: false };
+    let screen: mutable test_harness<player> = new_test_harness(new_window("Player").size(400.0, 300.0), start, player_view);
+    screen.hold_key(key.arrow_up());
+    screen.wait(0.5);
+    screen.hold_key(key.arrow_up());
+    screen.hold_key(key.arrow_left());
+    assert(screen.state().walks && screen.state().turns && screen.state().starts == 1);
+    screen.release_key(key.arrow_up());
+    assert(!screen.state().walks && screen.state().turns);
+    screen.send(window_event.focus_lost());
+    assert(!screen.state().turns);
+    screen.send(window_event.focus_gained());
+    // A short press is seen even when it ends before the next frame.
+    screen.key(key.arrow_up());
+    assert(!screen.state().walks && screen.state().starts == 2);
+    screen.click("Name");
+    screen.hold_key(key.arrow_left());
+    assert(!screen.state().turns);
 }

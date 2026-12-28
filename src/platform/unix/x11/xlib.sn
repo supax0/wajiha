@@ -19,6 +19,7 @@
 
 // Kinds of events.
 عام ليكن ضغط_زر_اللوحة: عدد = 2;
+عام ليكن رفع_زر_اللوحة: عدد = 3;
 عام ليكن ضغط_زر_الفأرة: عدد = 4;
 عام ليكن رفع_زر_الفأرة: عدد = 5;
 عام ليكن تنبيه_الحركة: عدد = 6;
@@ -195,6 +196,9 @@
         خطر { أرجع نداء_بأسماء(العنوان، الطريقة، عنوان_البايتات(&الأسلوب)، 0x408، عنوان_البايتات(&العميل)، النافذة، عنوان_البايتات(&التركيز)، النافذة، 0); }
     }
 
+    // A held key comes as presses alone, and not as a release before each. Servers without this keep the old way.
+    عام عرف كرر_بلا_رفع مرادف repeat_without_releases(هذا: &الذات): فراغ { هذا.اطلب("XkbSetDetectableAutoRepeat"، &[1، 0]); }
+
     // Calls a function of an input context or of another object of the library.
     عام عرف أبلغ مرادف tell(هذا: &الذات، الاسم: &نصي، الكائن: ط64): فراغ { هذا.استدع(الاسم، &[الكائن]); }
 
@@ -224,6 +228,7 @@
 }
 
 عام مرادف key_press = ضغط_زر_اللوحة;
+عام مرادف key_release = رفع_زر_اللوحة;
 عام مرادف button_press = ضغط_زر_الفأرة;
 عام مرادف button_release = رفع_زر_الفأرة;
 عام مرادف motion_notify = تنبيه_الحركة;

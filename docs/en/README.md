@@ -23,6 +23,7 @@ Builds desktop applications for Linux, Windows and macOS. A program writes one f
 - Layout in rows, columns, grids and stacks, done again whenever the window changes its size
 - A canvas for charts and shapes of the program’s own
 - The keyboard reaches everything, and text has a contrast of at least 4.5
+- The program can ask whether a key is held, as games need
 - Arabic digits in the whole window with one option
 - Windows are tested without a screen: click, type, and read what is shown
 - All of it is written in SultanC
